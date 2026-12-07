@@ -11,7 +11,6 @@ export class LoginPage extends BasePage {
     this.signInButton = page.getByRole('button', { name: 'SIGN IN' });
     this.rememberMeCheckbox = page.locator('input[type="checkbox"]:visible').first();
     this.createAccountLink = page.getByRole('link', { name: 'CREATE NEW ACCOUNT' });
-    this.forgotPasswordLink = page.getByRole('link', { name: 'Forgot your password?' });
   }
 
   async ensureLoginFormVisible() {
@@ -62,57 +61,5 @@ export class LoginPage extends BasePage {
       // Navigation might not trigger, try domcontentloaded
       await this.page.waitForLoadState('domcontentloaded');
     }
-  }
-
-  async loginWithRememberMe(username, password) {
-    // Ensure form is visible first
-    await this.ensureLoginFormVisible();
-
-    // Fill credentials
-    await this.usernameInput.fill(username);
-
-    await this.passwordInput.fill(password);
-
-    // Check remember me
-    await this.rememberMeCheckbox.waitFor({ state: 'visible', timeout: 3000 });
-    await this.rememberMeCheckbox.check();
-
-    // Click sign in button
-    await this.signInButton.waitFor({ state: 'visible', timeout: 3000 });
-    await this.page.waitForFunction(
-      (selector) => !document.querySelector(selector)?.disabled,
-      '#sign_in_btn',
-      { timeout: 3000 }
-    );
-    await this.signInButton.click();
-
-    // Wait for navigation
-    try {
-      await this.page.waitForLoadState('networkidle', { timeout: 10000 });
-    } catch {
-      await this.page.waitForLoadState('domcontentloaded');
-    }
-  }
-
-  async getErrorMessage() {
-    // Look for error messages in the form
-    const errorLocator = this.page
-      .locator('.ng-binding')
-      .filter({ hasText: /error|invalid|incorrect/i });
-    return await errorLocator.first().textContent();
-  }
-
-  async isSignInButtonVisible() {
-    return await this.signInButton.isVisible();
-  }
-
-  async clearLoginForm() {
-    await this.usernameInput.clear();
-    await this.passwordInput.clear();
-  }
-
-  async clickCreateAccount() {
-    await this.createAccountLink.click();
-    await this.page.waitForLoadState('networkidle');
   }
 }

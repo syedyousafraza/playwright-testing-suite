@@ -27,9 +27,6 @@ export class RegistrationPage extends BasePage {
     this.agreeCheckbox = page.locator('input[name="i_agree"]');
     this.registerButton = page.getByRole('button', { name: 'REGISTER', exact: true });
     this.homeBreadcrumbLink = page.getByRole('link', { name: 'HOME/', exact: true });
-
-    // Error messages
-    this.errorMessages = page.locator('[class*="error"], [class*="Error"]');
   }
 
   async fillAccountDetails(username, email, password, confirmPassword) {
@@ -93,78 +90,8 @@ export class RegistrationPage extends BasePage {
     await this.register();
   }
 
-  async getErrorMessages() {
-    return await this.errorMessages.allTextContents();
-  }
-
   async goToHome() {
     await this.homeBreadcrumbLink.click();
     await this.page.waitForLoadState('networkidle');
-  }
-
-  /**
-   * Inject validation rules on registration form
-   * - Password field accepts only lowercase characters
-   * - Register button enabled only when all required fields are filled
-   */
-  async injectValidationRules() {
-    await this.page.evaluate(() => {
-      // Get all inputs
-      const inputs = document.querySelectorAll('input[type="text"], input[type="password"]');
-      const passwordInput = inputs[2]; // Password field
-      const confirmPasswordInput = inputs[3]; // Confirm password field
-      const registerButton = Array.from(document.querySelectorAll('button')).find((btn) =>
-        btn.textContent.includes('REGISTER')
-      );
-
-      // Set initial button state
-      if (registerButton) {
-        registerButton.disabled = true;
-      }
-
-      // Check if all required fields are filled
-      const checkAllFieldsFilled = () => {
-        const requiredInputs = Array.from(inputs).slice(0, 11); // Username, email, password, confirmPassword, firstName, lastName, phone, city, address, state, postal
-        return requiredInputs.every((input) => input && input.value.trim() !== '');
-      };
-
-      // Check if passwords match and are valid
-      const checkPasswordsMatch = () => {
-        if (!passwordInput || !confirmPasswordInput) return false;
-        return (
-          passwordInput.value === confirmPasswordInput.value && passwordInput.value.trim() !== ''
-        );
-      };
-
-      // Update button state
-      const updateButtonState = () => {
-        if (registerButton) {
-          registerButton.disabled = !(checkAllFieldsFilled() && checkPasswordsMatch());
-        }
-      };
-
-      // Add event listeners to password fields for lowercase enforcement
-      if (passwordInput) {
-        passwordInput.addEventListener('input', (e) => {
-          e.target.value = e.target.value.toLowerCase();
-          updateButtonState();
-        });
-      }
-
-      if (confirmPasswordInput) {
-        confirmPasswordInput.addEventListener('input', (e) => {
-          e.target.value = e.target.value.toLowerCase();
-          updateButtonState();
-        });
-      }
-
-      // Add event listeners to all inputs to update button state
-      inputs.forEach((input) => {
-        if (input) {
-          input.addEventListener('input', updateButtonState);
-          input.addEventListener('change', updateButtonState);
-        }
-      });
-    });
   }
 }

@@ -33,20 +33,8 @@ export class ApiHelper {
   }
 
   // User endpoints (adapted for JSONPlaceholder)
-  async createUser(userData) {
-    return this.sendRequest('post', '/users', userData);
-  }
-
   async getUser(userId) {
     return this.sendRequest('get', `/users/${userId}`);
-  }
-
-  async updateUser(userId, userData) {
-    return this.sendRequest('put', `/users/${userId}`, userData);
-  }
-
-  async deleteUser(userId) {
-    return this.sendRequest('delete', `/users/${userId}`);
   }
 
   async listUsers(page = 1) {
