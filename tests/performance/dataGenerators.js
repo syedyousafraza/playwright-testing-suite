@@ -6,13 +6,13 @@ export function generateRealisticPost() {
     'Understanding Load vs Stress Testing',
     'Best Practices for REST APIs',
     'Microservices Architecture Patterns',
-    'Database Optimization Techniques'
+    'Database Optimization Techniques',
   ];
 
   const bodies = [
     'This is a comprehensive analysis of performance testing methodologies and their practical applications in modern software development.',
     'Exploring the key differences between various testing approaches and when to use each type for maximum effectiveness.',
-    'A detailed guide covering implementation strategies and common pitfalls to avoid during development.'
+    'A detailed guide covering implementation strategies and common pitfalls to avoid during development.',
   ];
 
   return {

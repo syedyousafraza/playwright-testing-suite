@@ -1,10 +1,13 @@
 # Run the default load profile from the repository root
+
 npm run test:load
 
 # Select another configured profile
+
 k6 run -e TEST_TYPE=stress tests/performance/loadtest.js
 
 # Override the target API
+
 k6 run -e BASE_URL=https://jsonplaceholder.typicode.com tests/performance/loadtest.js
 
 ## Reports

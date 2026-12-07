@@ -6,7 +6,7 @@ export class ApiHelper {
     this.baseURL = process.env.API_URL || 'https://jsonplaceholder.typicode.com';
     this.defaultHeaders = {
       'Content-Type': 'application/json',
-      'Accept': 'application/json'
+      Accept: 'application/json',
     };
   }
 
@@ -14,7 +14,7 @@ export class ApiHelper {
     const url = `${this.baseURL}${endpoint}`;
     const requestOptions = {
       headers: { ...this.defaultHeaders, ...headers },
-      failOnStatusCode: false
+      failOnStatusCode: false,
     };
 
     if (data) {
@@ -22,9 +22,11 @@ export class ApiHelper {
     }
 
     const response = await this.request[method](url, requestOptions);
-    
+
     if (!response.ok()) {
-      throw new Error(`API Request Failed: ${method.toUpperCase()} ${endpoint} returned ${response.status()}`);
+      throw new Error(
+        `API Request Failed: ${method.toUpperCase()} ${endpoint} returned ${response.status()}`
+      );
     }
 
     return response.json();
@@ -85,4 +87,3 @@ export class ApiHelper {
     return this.sendRequest('delete', `/${endpoint}/${id}`);
   }
 }
-

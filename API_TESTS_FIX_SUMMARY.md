@@ -3,11 +3,13 @@
 ## Problem Analysis
 
 All API tests were failing with the error:
+
 ```
 Error: API_URL environment variable is required
 ```
 
 ### Root Causes:
+
 1. **Missing Environment Variable** - The `API_URL` environment variable was never defined
 2. **Incomplete DataGenerator** - Missing methods `generateLoginCredentials()` and `generateRegistrationData()`
 3. **Non-existent API Endpoints** - Tests targeted endpoints that didn't exist
@@ -26,9 +28,11 @@ Instead of setting up a real backend API server, we used **JSONPlaceholder** - a
 ## Step-by-Step Fixes
 
 ### Step 1: Update ApiHelper.js
+
 **File**: `src/utils/ApiHelper.js`
 
 **Changes**:
+
 - Removed the hard requirement for `API_URL` environment variable
 - Set `JSONPlaceholder` as the default base URL
 - Adapted endpoints to match JSONPlaceholder's actual API structure
@@ -49,9 +53,11 @@ this.baseURL = process.env.API_URL || 'https://jsonplaceholder.typicode.com';
 ---
 
 ### Step 2: Complete DataGenerator.js
+
 **File**: `src/utils/DataGenerator.js`
 
 **Added missing methods**:
+
 ```javascript
 static generateLoginCredentials() {
   return {
@@ -71,15 +77,18 @@ static generateRegistrationData() {
 ```
 
 **Updated generateUser()** to match JSONPlaceholder user schema:
+
 - Changed from `firstName`/`lastName` to `name`
 - Added `username` and `website` fields
 
 ---
 
 ### Step 3: Rewrite API Test Suite
+
 **File**: `tests/api/api.spec.js`
 
 **Changes**:
+
 - Removed tests that assumed authentication endpoints (`/api/login`, `/api/register`)
 - Added `createPost()`, `getPost()`, `updatePost()`, `deletePost()`, `listPosts()` methods to ApiHelper
 - Rewrote tests to use JSONPlaceholder's actual endpoints:
@@ -90,6 +99,7 @@ static generateRegistrationData() {
   - `DELETE /posts/{id}` - Delete post
 
 **Key Test Changes**:
+
 - Removed authentication tests (no auth endpoints in JSONPlaceholder)
 - Updated error handling test to properly catch 404 errors
 - All tests now use existing endpoints in JSONPlaceholder
@@ -100,17 +110,18 @@ static generateRegistrationData() {
 
 Used endpoints in tests:
 
-| Method | Endpoint | Purpose |
-|--------|----------|---------|
-| GET | `/users` | List all users |
-| GET | `/users/{id}` | Get user by ID |
-| GET | `/posts` | List all posts |
-| GET | `/posts/{id}` | Get post by ID |
-| POST | `/posts` | Create new post |
-| PUT | `/posts/{id}` | Update post |
-| DELETE | `/posts/{id}` | Delete post |
+| Method | Endpoint      | Purpose         |
+| ------ | ------------- | --------------- |
+| GET    | `/users`      | List all users  |
+| GET    | `/users/{id}` | Get user by ID  |
+| GET    | `/posts`      | List all posts  |
+| GET    | `/posts/{id}` | Get post by ID  |
+| POST   | `/posts`      | Create new post |
+| PUT    | `/posts/{id}` | Update post     |
+| DELETE | `/posts/{id}` | Delete post     |
 
 **Features**:
+
 - No authentication required
 - Pre-populated with test data (10 users, 100 posts, etc.)
 - Returns valid HTTP status codes
@@ -121,12 +132,14 @@ Used endpoints in tests:
 ## Test Results
 
 ### Before Fixes
+
 ```
 ❌ All API tests failed - 0/60 passed
 Error: API_URL environment variable is required
 ```
 
 ### After Fixes
+
 ```
 ✅ All API tests passing - 60/60 passed
 Total time: 52.8s
@@ -140,6 +153,7 @@ Browsers tested: APITests, chromium, firefox, webkit, Mobile-Chrome
 The test suite now covers:
 
 ### User Management
+
 - ✅ Retrieve existing user
 - ✅ List all users
 - ✅ Create new post (testing POST)
@@ -147,14 +161,17 @@ The test suite now covers:
 - ✅ Delete post (testing DELETE)
 
 ### Post Operations
+
 - ✅ Retrieve a post
 - ✅ List all posts
 
 ### Error Handling
+
 - ✅ Handle invalid user ID with proper error catching
 - ✅ Handle requests correctly with valid IDs
 
 ### Generic Resource Operations
+
 - ✅ Create generic resource (POST)
 - ✅ Retrieve generic resource (GET)
 - ✅ Delete generic resource (DELETE)
@@ -188,6 +205,7 @@ npm test -- tests/api/api.spec.js -g "should retrieve a user"
 ## Future Enhancements
 
 If you need to test with a real backend API:
+
 1. Set the `API_URL` environment variable to your API endpoint
 2. Adjust test expectations to match your API responses
 3. Update endpoints in ApiHelper methods as needed

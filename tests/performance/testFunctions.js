@@ -21,7 +21,7 @@ export function testGetAllPosts(BASE_URL) {
     'GET /posts - Valid JSON structure': (r) => {
       try {
         const posts = JSON.parse(r.body);
-        return posts.every(post => Object.hasOwn(post, 'id') && Object.hasOwn(post, 'title'));
+        return posts.every((post) => Object.hasOwn(post, 'id') && Object.hasOwn(post, 'title'));
       } catch {
         return false;
       }
@@ -30,7 +30,6 @@ export function testGetAllPosts(BASE_URL) {
 
   responseTimeGetPosts.add(response.timings.duration);
   errorRate.add(!isSuccess);
-
 }
 
 export function testCreatePost(BASE_URL, payload) {

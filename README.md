@@ -1,6 +1,5 @@
 ## Playwright Testing Suite
 
-
 ```
 playwright-testing-suite/
 ├── src/
@@ -58,8 +57,6 @@ playwright-testing-suite/
 }
 ```
 
-
-
 ### 15. ESLint Configuration
 
 ```javascript
@@ -87,12 +84,12 @@ module.exports = {
 1. **Pure JavaScript**: No TypeScript compilation needed
 2. **ES6 Modules**: Modern JavaScript with import/export
 3. **Page Object Model**: Clean test structure
-5. **Data-Driven Testing**: Parameterized tests support
-6. **API Testing**: Integrated API testing
-7. **Performance-Testing**: Built-in smart waits
-8. **Parallel Execution**: Fast test execution
-9. **Cross-browser Testing**: Multiple browser support
-10. **Environment Configuration**: Easy environment switching
+4. **Data-Driven Testing**: Parameterized tests support
+5. **API Testing**: Integrated API testing
+6. **Performance-Testing**: Built-in smart waits
+7. **Parallel Execution**: Fast test execution
+8. **Cross-browser Testing**: Multiple browser support
+9. **Environment Configuration**: Easy environment switching
 
 ## Running Tests
 
@@ -121,4 +118,3 @@ npm run test:parallel
 Copy `.env.example` to `.env` and replace the placeholder credentials. Set `ENV` to
 `dev`, `staging`, or `prod` to select that environment URL. `BASE_URL` is used when
 no environment is explicitly selected.
-

@@ -1,4 +1,3 @@
-
 // tests/api/api.spec.js
 // Using JSONPlaceholder (https://jsonplaceholder.typicode.com) as free public API for testing
 import { test, expect } from '@playwright/test';

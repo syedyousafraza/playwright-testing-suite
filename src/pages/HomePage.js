@@ -4,7 +4,7 @@ import { BasePage } from './BasePage.js';
 export class HomePage extends BasePage {
   constructor(page) {
     super(page);
-    
+
     // Elements visible after successful login
     this.welcomeMessage = page.getByRole('link', { name: 'POPULAR ITEMS', exact: true });
     this.logoutButton = page.getByRole('link', { name: 'Logout', exact: true });

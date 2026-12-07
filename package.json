@@ -14,19 +14,23 @@
     "test:tag1": "playwright test --grep @regression",
     "test:load": "k6 run tests/performance/loadtest.js",
     "test:load:json": "k6 run --out json=test-results/k6-results.json tests/performance/loadtest.js",
-    "test:dev": "set ENV=dev&& playwright test",
-    "test:staging": "set ENV=staging&& playwright test",
-    "test:prod": "set ENV=prod&& playwright test",
-    "lint": "eslint . --ext .js",
+    "test:dev": "cross-env ENV=dev playwright test",
+    "test:staging": "cross-env ENV=staging playwright test",
+    "test:prod": "cross-env ENV=prod playwright test",
+    "lint": "eslint .",
     "format": "prettier --write .",
-    "lint:ci": "eslint . --ext .js --max-warnings 0"
+    "format:check": "prettier --check .",
+    "lint:ci": "eslint . --max-warnings 0"
   },
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
     "@faker-js/faker": "^8.4.0",
     "@playwright/test": "^1.65.2",
+    "cross-env": "^10.1.0",
     "dotenv": "^16.4.0",
-    "eslint": "^8.57.0",
-    "prettier": "^3.3.0"
+    "eslint": "^10.16.0",
+    "globals": "^16.5.0",
+    "prettier": "^3.10.2"
   },
   "author": "Syed Yousaf Raza",
   "license": "UNLICENSED",

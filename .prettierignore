@@ -1,0 +1,9 @@
+# Generated files — do not format by hand.
+package-lock.json
+
+# Test artefacts.
+test-results/
+playwright-report/
+playwright/.cache/
+screenshots/
+coverage/

@@ -3,10 +3,12 @@
 ## What Was Fixed
 
 ### ❌ Problem 1: E2E Tests Failing
+
 **Error**: Tests couldn't find page elements
 **Root Cause**: Incorrect locators in page objects
 
-### ❌ Problem 2: API Tests Failing  
+### ❌ Problem 2: API Tests Failing
+
 **Error**: `API_URL environment variable is required`
 **Root Cause**: No API configured, missing methods in DataGenerator
 
@@ -15,12 +17,14 @@
 ## ✅ Solution 1: E2E Tests
 
 ### Step 1: Fixed LoginPage.js Locators
+
 ```javascript
 // Error message selector fixed from XPath to simple h3
 this.errorMessage = page.locator('h3');
 ```
 
 ### Step 2: Fixed HomePage.js Locators
+
 ```javascript
 // Welcome message now uses data-test attribute
 this.welcomeMessage = page.locator('[data-test="title"]');
@@ -30,15 +34,17 @@ this.logoutButton = page.locator('#logout_sidebar_link');
 ```
 
 ### Step 3: Updated Base URL
+
 ```javascript
 // Changed from https://example.com to actual SauceDemo site
-baseURL: 'https://www.saucedemo.com'
+baseURL: 'https://www.saucedemo.com';
 
 // Added SSL support for Firefox/WebKit
-ignoreHTTPSErrors: true
+ignoreHTTPSErrors: true;
 ```
 
 ### Step 4: Fixed Navigation Path
+
 ```javascript
 // Changed from /v1 (non-existent) to / (root)
 await page.goto('/');
@@ -51,6 +57,7 @@ await page.goto('/');
 ## ✅ Solution 2: API Tests
 
 ### Step 1: Added Default API in ApiHelper
+
 ```javascript
 // Removed the requirement for API_URL env variable
 // Uses JSONPlaceholder (free public API) by default
@@ -58,6 +65,7 @@ this.baseURL = process.env.API_URL || 'https://jsonplaceholder.typicode.com';
 ```
 
 ### Step 2: Fixed Endpoints in ApiHelper
+
 ```javascript
 // Updated all endpoints to match JSONPlaceholder format
 // /api/users → /users
@@ -65,12 +73,14 @@ this.baseURL = process.env.API_URL || 'https://jsonplaceholder.typicode.com';
 ```
 
 ### Step 3: Added Missing Methods in DataGenerator
+
 ```javascript
 static generateLoginCredentials() { ... }
 static generateRegistrationData() { ... }
 ```
 
 ### Step 4: Rewrote API Tests
+
 ```javascript
 // Changed from fake auth endpoints to real JSONPlaceholder endpoints
 // Tests GET /users, GET /posts, POST /posts, PUT /posts, DELETE /posts
@@ -82,11 +92,11 @@ static generateRegistrationData() { ... }
 
 ## 📊 Test Results
 
-| Test Suite | Status | Count |
-|-----------|--------|-------|
-| E2E (Chromium) | ✅ PASS | 5/5 |
-| API (All browsers) | ✅ PASS | 60/60 |
-| **TOTAL** | **✅ PASS** | **65/65** |
+| Test Suite         | Status      | Count     |
+| ------------------ | ----------- | --------- |
+| E2E (Chromium)     | ✅ PASS     | 5/5       |
+| API (All browsers) | ✅ PASS     | 60/60     |
+| **TOTAL**          | **✅ PASS** | **65/65** |
 
 ---
 
@@ -96,7 +106,7 @@ static generateRegistrationData() { ... }
 # E2E tests
 npm test -- tests/e2e/login.spec.js --project=chromium
 
-# API tests  
+# API tests
 npm test -- tests/api/api.spec.js
 
 # All tests

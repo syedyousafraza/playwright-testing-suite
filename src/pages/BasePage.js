@@ -21,7 +21,7 @@ export class BasePage {
   }
 
   async getText(locator) {
-    return await locator.textContent() || '';
+    return (await locator.textContent()) || '';
   }
 
   async takeScreenshot(name) {

@@ -3,14 +3,16 @@
 ## Implemented Validations
 
 ### 1. Password Field Validation
+
 - **Requirement**: Password field should only accept lowercase characters
-- **Implementation**: 
+- **Implementation**:
   - Added event listener to password and confirm password input fields
   - Any input is automatically converted to lowercase using `.toLowerCase()`
   - Pattern validation: `/^[a-z0-9]*$/` (lowercase letters and numbers only)
   - Applied to both `input[type="password"]` fields (Password and Confirm Password)
 
 ### 2. Register Button Activation
+
 - **Requirement**: Register button should only be enabled when ALL required fields are filled
 - **Implementation**:
   - Register button is initially disabled (`button.disabled = true`)
@@ -35,12 +37,14 @@
 ## Files Modified
 
 ### 1. `src/pages/RegistrationPage.js`
+
 - Added `injectValidationRules()` method
 - Contains the complete validation logic
 - Can be called on any registration page instance to enable validations
 
 ### 2. `tests/e2e/registration.spec.js`
-- **"Successfully register new account with all details"**: 
+
+- **"Successfully register new account with all details"**:
   - Injects validation rules before filling form
   - Uses lowercase password: `testpass123`
   - Both password fields filled with same value
@@ -82,12 +86,12 @@ Button Enabled Only If All Checks Pass ✓
 
 ## Test Coverage
 
-| Test Case | Scenario | Expected Result |
-|-----------|----------|-----------------|
-| Successfully register... | All fields filled, matching passwords | Button enabled ✓ |
-| Mismatched passwords | All fields filled, passwords don't match | Button disabled ✗ |
-| Empty required fields | No fields filled | Button disabled ✗ |
-| Password lowercase | User types "TestPass123" | Auto-converts to "testpass123" |
+| Test Case                | Scenario                                 | Expected Result                |
+| ------------------------ | ---------------------------------------- | ------------------------------ |
+| Successfully register... | All fields filled, matching passwords    | Button enabled ✓               |
+| Mismatched passwords     | All fields filled, passwords don't match | Button disabled ✗              |
+| Empty required fields    | No fields filled                         | Button disabled ✗              |
+| Password lowercase       | User types "TestPass123"                 | Auto-converts to "testpass123" |
 
 ## Future Enhancements
 

@@ -16,16 +16,16 @@ This is the most reliable as it waits for Angular's HTTP requests to complete:
 async ensureLoginFormVisible() {
     // Wait for initial page load
     await this.page.waitForLoadState('domcontentloaded');
-    
+
     // Wait for Angular to stabilize and all HTTP requests to complete
     await this.page.evaluate(async () => {
         if (!window.ng) return;  // Angular not loaded, skip
-        
+
         return new Promise((resolve) => {
             const injector = ng.probe(document.documentElement).injector();
             const $http = injector.get('$http');
             const $rootScope = injector.get('$rootScope');
-            
+
             // Wait for all pending HTTP requests
             const checkComplete = () => {
                 if ($http.pendingRequests.length === 0 && !$rootScope.$$phase) {
@@ -34,13 +34,13 @@ async ensureLoginFormVisible() {
                     setTimeout(checkComplete, 100);
                 }
             };
-            
+
             // Timeout after 5 seconds anyway
             setTimeout(resolve, 5000);
             checkComplete();
         });
     });
-    
+
     // Now click UserMenu with JavaScript execution (most reliable for this site)
     await this.page.evaluate(() => {
         const links = Array.from(document.querySelectorAll('a'));
@@ -53,7 +53,7 @@ async ensureLoginFormVisible() {
             userLink.click();
         }
     });
-    
+
     // Wait for form inputs to appear
     await this.page.waitForFunction(() => {
         const username = document.querySelector('input[type="text"]');
@@ -72,18 +72,18 @@ If Strategy 1 doesn't work, try this approach:
 async ensureLoginFormVisible() {
     // Wait for network to be idle
     await this.page.waitForLoadState('networkidle', { timeout: 5000 }).catch(() => {});
-    
+
     // Wait additional time for Angular digest cycle
     await this.page.waitForTimeout(1500);
-    
+
     // Click UserMenu with retry logic
     let clicked = false;
     for (let attempt = 0; attempt < 3; attempt++) {
         try {
-            const userMenu = this.page.locator('nav').locator('a').filter({ 
-                hasText: /USER|UserMenu/i 
+            const userMenu = this.page.locator('nav').locator('a').filter({
+                hasText: /USER|UserMenu/i
             }).last();
-            
+
             await userMenu.waitFor({ state: 'visible', timeout: 2000 });
             await userMenu.click({ force: true, timeout: 5000 });
             clicked = true;
@@ -96,11 +96,11 @@ async ensureLoginFormVisible() {
             }
         }
     }
-    
+
     if (!clicked) {
         throw new Error('Could not click UserMenu');
     }
-    
+
     // Wait for form to appear
     await this.usernameInput.waitFor({ state: 'visible', timeout: 5000 });
 }
@@ -116,11 +116,11 @@ async ensureLoginFormVisible() {
     await this.page.goto('/');  // Re-navigate to ensure fresh state
     await this.page.waitForLoadState('domcontentloaded');
     await this.page.waitForTimeout(2000);  // Wait for Angular rendering
-    
+
     // Click UserMenu
     await this.page.locator('nav a').filter({ hasText: 'USER' }).last().click();
     await this.page.waitForTimeout(1000);
-    
+
     // Wait for inputs to be visible
     await this.usernameInput.waitFor({ state: 'visible', timeout: 5000 });
 }
@@ -185,18 +185,24 @@ npx playwright show-report
 ### If Single Test Still Fails
 
 #### Error: "locator.click: Timeout 15000ms exceeded"
+
 **Solution**: Form not showing after UserMenu click
+
 1. Try Strategy 2 or 3
 2. Increase timeout: Change `timeout: 5000` to `timeout: 10000`
 3. Add more wait time: Increase `waitForTimeout(2000)` to `waitForTimeout(3000)`
 
 #### Error: "waiting for locator.fill: Timeout"
+
 **Solution**: Form visible but inputs not interactive
+
 1. Add buffer before fill: `await this.page.waitForTimeout(1000)` before fill operations
 2. Use `click()` before `fill()` to ensure input has focus
 
 #### Error: "window.ng is undefined"
+
 **Solution**: Angular bootstrap not complete
+
 1. Increase initial wait: `await this.page.waitForTimeout(3000)`
 2. Skip Angular-specific code and use Strategy 3
 
@@ -221,7 +227,7 @@ import { BasePage } from './BasePage.js';
 export class LoginPage extends BasePage {
   constructor(page) {
     super(page);
-    
+
     // Form inputs
     this.usernameInput = page.locator('input[type="text"]').first();
     this.passwordInput = page.locator('input[type="password"]');
@@ -234,15 +240,15 @@ export class LoginPage extends BasePage {
   async ensureLoginFormVisible() {
     // === STRATEGY 1: Angular HTTP Wait (RECOMMENDED) ===
     await this.page.waitForLoadState('domcontentloaded');
-    
+
     await this.page.evaluate(async () => {
       if (!window.ng) return;
-      
+
       return new Promise((resolve) => {
         const injector = ng.probe(document.documentElement).injector();
         const $http = injector.get('$http');
         const $rootScope = injector.get('$rootScope');
-        
+
         const checkComplete = () => {
           if ($http.pendingRequests.length === 0 && !$rootScope.$$phase) {
             resolve();
@@ -250,39 +256,42 @@ export class LoginPage extends BasePage {
             setTimeout(checkComplete, 100);
           }
         };
-        
+
         setTimeout(resolve, 5000);
         checkComplete();
       });
     });
-    
+
     // Click UserMenu via JavaScript
     await this.page.evaluate(() => {
       const links = Array.from(document.querySelectorAll('a'));
-      const userLink = links.find(link => {
+      const userLink = links.find((link) => {
         const text = link.textContent.toUpperCase();
         return text.includes('USER') || link.querySelector('img');
       });
       if (userLink) userLink.click();
     });
-    
+
     // Wait for form to be visible
-    await this.page.waitForFunction(() => {
-      const u = document.querySelector('input[type="text"]');
-      const p = document.querySelector('input[type="password"]');
-      return u && p && u.offsetParent !== null;
-    }, { timeout: 5000 });
+    await this.page.waitForFunction(
+      () => {
+        const u = document.querySelector('input[type="text"]');
+        const p = document.querySelector('input[type="password"]');
+        return u && p && u.offsetParent !== null;
+      },
+      { timeout: 5000 }
+    );
   }
 
   async login(username, password) {
     await this.ensureLoginFormVisible();
     await this.page.waitForTimeout(500);
-    
+
     await this.usernameInput.fill(username);
     await this.passwordInput.fill(password);
-    
+
     await this.signInButton.click();
-    
+
     try {
       await this.page.waitForLoadState('networkidle', { timeout: 10000 });
     } catch {
@@ -293,13 +302,13 @@ export class LoginPage extends BasePage {
   async loginWithRememberMe(username, password) {
     await this.ensureLoginFormVisible();
     await this.page.waitForTimeout(500);
-    
+
     await this.usernameInput.fill(username);
     await this.passwordInput.fill(password);
     await this.rememberMeCheckbox.click();
-    
+
     await this.signInButton.click();
-    
+
     try {
       await this.page.waitForLoadState('networkidle', { timeout: 10000 });
     } catch {
@@ -308,8 +317,8 @@ export class LoginPage extends BasePage {
   }
 
   async getErrorMessage() {
-    const errorLocator = this.page.locator('.ng-binding').filter({ 
-      hasText: /error|invalid|incorrect/i 
+    const errorLocator = this.page.locator('.ng-binding').filter({
+      hasText: /error|invalid|incorrect/i,
     });
     return await errorLocator.first().textContent();
   }
@@ -363,6 +372,7 @@ If registration tests also fail on form access, apply the same `ensureLoginFormV
 ## Success Criteria
 
 ✅ **Complete when**:
+
 - [ ] 9 login tests passing
 - [ ] Registration tests passing
 - [ ] HTML report shows green checkmarks

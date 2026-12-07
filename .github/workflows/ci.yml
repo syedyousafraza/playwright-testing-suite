@@ -17,4 +17,8 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps
       - run: npm run lint:ci
-      - run: npm run test:chrome
+      - run: npm run format:check
+      # Full suite (all projects) so the API tests run too — the old
+      # `test:chrome` step only ran the Chromium E2E project and never
+      # exercised the APITests project.
+      - run: npm test
