@@ -1,8 +1,4 @@
 {
-  "validUser": {
-    "username": "testuser_yousaf",
-    "password": "Test1234"
-  },
   "invalidUsers": [
     {
       "username": "invaliduser",

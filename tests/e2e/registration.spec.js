@@ -57,9 +57,7 @@ test.describe('User Registration', () => {
     await page.goto('/#/register');
 
     const timestamp = Date.now();
-    //    const username = `testuser_${timestamp}`;
-    const username = `testuser_`;
-
+    const username = `testuser_${timestamp}`;
     const email = `testuser_${timestamp}@test.com`;
 
     await registrationPage.fillAccountDetails(username, email, 'test1234', 'different5678');

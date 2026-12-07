@@ -22,10 +22,14 @@ export class LoginPage extends BasePage {
       .catch(() => null);
 
     if (!(await this.usernameInput.isVisible())) {
-      await this.page.locator('#hrefUserIcon').click({ force: true });
+      // Click without `force` so Playwright waits until the icon is
+      // actionable (Angular has attached its handler). A forced click can
+      // fire before the app is ready and the form never opens, which made
+      // these tests flaky.
+      await this.page.locator('#hrefUserIcon').click();
     }
 
-    await this.usernameInput.waitFor({ state: 'visible', timeout: 10000 });
+    await this.usernameInput.waitFor({ state: 'visible', timeout: 15000 });
   }
 
   async login(username, password) {
